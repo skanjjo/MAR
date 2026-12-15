@@ -6,8 +6,11 @@
 flowchart TD
     A[Docker Compose] --> B[(PostgreSQL 17)]
     B -->|Sağlık kontrolü başarılı| C[Veritabanı şemasını güncelle]
-    C --> D{İşlenmiş veri var mı?}
-    D -->|Hayır| E[Ham CSV dosyasını temizle ve kalite raporunu oluştur]
+    C --> D{İşlenmiş veri ve kalite raporu hazır mı?}
+    D -->|Hayır| R{Yerel ham CSV var mı?}
+    R -->|Hayır| T[DataCo v5 dosyasını indir ve SHA-256 özetini doğrula]
+    R -->|Evet| E
+    T --> E[Ham CSV dosyasını temizle ve kalite raporunu oluştur]
     D -->|Evet| F{Model ve veri uyumlu mu?}
     E --> F
     F -->|Hayır| G[Tarihsel kayıtları PostgreSQL ortamına aktar]

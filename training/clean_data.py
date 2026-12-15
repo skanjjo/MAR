@@ -1,5 +1,10 @@
 """Ham CSV salt okunur açılır ve yalnız izinli sütunlar diske yazılır."""
 import argparse
+import hashlib
+import tempfile
+from http.client import HTTPException
+from time import sleep
+from urllib.request import Request, urlopen
 import json
 from pathlib import Path
 
@@ -17,6 +22,33 @@ COLUMNS = {
     "shipping date (DateOrders)": "outcome_recorded_at",
 }
 NUMERIC = ["quantity", "product_price", "discount_rate", "scheduled_days"]
+
+
+DATA_URL = ("https://data.mendeley.com/public-files/datasets/8gx2fvg2k6/"
+            "files/72784be5-36d3-44fe-b75d-0edbf1999f65/file_downloaded")
+DATA_SHA256 = "fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6"
+
+
+def download_dataset(target):
+    request = Request(DATA_URL, headers={
+        "User-Agent": "MAR/1.0 (https://github.com/skanjjo/MAR)", "Accept": "text/csv"
+    })
+    for attempt in range(1, 4):
+        try:
+            print(f"DataCo v5 indiriliyor ({attempt}/3)...", flush=True)
+            digest = hashlib.sha256()
+            with urlopen(request, timeout=60) as response, target.open("wb") as out:
+                while chunk := response.read(1024 * 1024):
+                    out.write(chunk)
+                    digest.update(chunk)
+            if digest.hexdigest() != DATA_SHA256:
+                raise ValueError("DataCo v5 SHA-256 doğrulaması başarısız.")
+            return
+        except (OSError, HTTPException, ValueError) as error:
+            if attempt == 3:
+                raise SystemExit(f"{error} DataCo v5 dosyasını data/raw/DataCoSupplyChainDataset.csv "
+                                 "konumuna yerleştirip Docker Compose'u yeniden başlatın.") from error
+            sleep(2 * attempt)
 
 
 def clean(source):
@@ -51,7 +83,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("source", type=Path)
     args = parser.parse_args()
-    cleaned, report = clean(args.source)
-    cleaned.to_csv(ROOT / "data/processed/delivery.csv", index=False)
+    if args.source.is_file():
+        cleaned, report = clean(args.source)
+    elif args.source.resolve() == ROOT / "data/raw/DataCoSupplyChainDataset.csv":
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / args.source.name
+            download_dataset(source)
+            cleaned, report = clean(source)
+    else:
+        parser.error(f"Dosya bulunamadı: {args.source}")
+
+    output = ROOT / "data/processed/delivery.csv"
+    staged = output.with_suffix(".tmp")
+    cleaned.to_csv(staged, index=False)
     (ROOT / "reports/quality.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    staged.replace(output)
     print(report["raw_rows"], report["usable_rows"], report["invalid_rows"])

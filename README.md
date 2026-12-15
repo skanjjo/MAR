@@ -6,18 +6,21 @@ MAR, tarihsel sipariş kalemlerini analiz eder ve yeni siparişler için gecikme
 
 ## Docker ile çalıştırma
 
-Docker Compose ve Linux konteynerlerini destekleyen bir Docker ortamı gerekir. Komutlar `compose.yaml` dosyasının bulunduğu dizinde çalıştırılır.
-
-İşlenmiş veri (`data/processed/delivery.csv`), kalite raporu (`reports/quality.json`) ve eğitilmiş model (`models/`) mevcutsa uygulama aşağıdaki komutlarla başlatılır.
-
-Kaynak koddan ilk kurulumda işlenmiş veri bulunmuyorsa [DataCo veri kümesinden](https://doi.org/10.17632/8gx2fvg2k6.5) indirilen `DataCoSupplyChainDataset.csv` dosyası başlatmadan önce `data/raw/` dizinine yerleştirilir.
+Docker Desktop veya Linux konteynerlerini destekleyen Docker Engine ve Docker Compose gerekir. İlk kurulum için internet bağlantısı gereklidir.
 
 ```bash
+git clone https://github.com/skanjjo/MAR.git
+cd MAR
 docker compose up --build -d
-docker compose ps
 ```
 
-PostgreSQL hazır olduğunda backend veritabanı şemasını günceller. İşlenmiş veri eksikse ham CSV dosyasını işler. Uyumlu bir model bulunamazsa eğitim sürecini başlatır. API sağlık kontrolünden sonra Nginx arayüzü sunar.
+Proje klasöründe yalnızca son komut yeterlidir. İlk açılışta MAR, [DataCo v5](https://doi.org/10.17632/8gx2fvg2k6.5) dosyasını (yaklaşık 96 MB) geçici bir dizine indirir ve SHA-256 özetini doğrular. İşlenmiş veriyi ve kalite raporunu oluşturur, kayıtları PostgreSQL’e aktarır ve modelleri eğitir. Sonraki açılışlarda hazır veriler ve uyumlu model yeniden kullanılır.
+
+İlk hazırlık birkaç dakika sürebilir. İlerlemeyi görmek için ikinci bir terminalde `docker compose logs -f backend` çalıştırılabilir. `docker compose ps` çıktısında üç servis de `healthy` olduğunda arayüz hazırdır.
+
+**Elle kurulum seçeneği**
+
+Mendeley’e erişilemiyorsa veri kümesindeki `DataCoSupplyChainDataset.csv` dosyasını `data/raw/` dizinine yerleştirip aynı başlatma komutunu çalıştırın. MAR yerel dosya varsa indirme adımını atlar.
 
 - [MAR arayüzü](http://127.0.0.1:8180/)
 - [Swagger API belgeleri](http://127.0.0.1:8180/apidocs/)

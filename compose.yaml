@@ -33,7 +33,7 @@ services:
       interval: 5s
       timeout: 4s
       retries: 20
-      start_period: 2m
+      start_period: 15m
   frontend:
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1/api/health"]
@@ -48,4 +48,4 @@ services:
         condition: service_healthy
 volumes:
   mar_lite_db:
-    name: mar_lite_db
+    name: ${MAR_LITE_DB_VOLUME:-mar_lite_db}
