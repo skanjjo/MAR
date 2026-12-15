@@ -1,0 +1,16 @@
+/.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+data/raw/*
+data/processed/*
+models/*
+reports/*.json
+*.dump
+*.sql.gz
+*.joblib
+!.gitkeep
+/.github/modernize/.runtime/

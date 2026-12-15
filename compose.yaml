@@ -1,0 +1,51 @@
+name: mar-lite
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mar_lite
+      POSTGRES_USER: mar_lite
+      POSTGRES_PASSWORD: ${MAR_LITE_DB_PASSWORD:-mar_lite_local_demo}
+    volumes:
+      - mar_lite_db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U mar_lite -d mar_lite]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://mar_lite:${MAR_LITE_DB_PASSWORD:-mar_lite_local_demo}@db:5432/mar_lite
+      RISK_BOUNDS: ${MAR_LITE_RISK_BOUNDS:-0.25,0.50,0.75}
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+      - ./data/processed:/app/data/processed
+      - ./models:/app/models
+      - ./reports:/app/reports
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 2m
+  frontend:
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${MAR_LITE_WEB_PORT:-8180}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  mar_lite_db:
+    name: mar_lite_db

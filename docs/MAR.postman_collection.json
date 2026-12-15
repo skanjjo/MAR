@@ -1,0 +1,438 @@
+{
+  "info": {
+    "name": "MAR",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8180"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('model_id',pm.response.json().model.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Datasets",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/datasets"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('dataset_id',pm.response.json()[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dataset Information",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/datasets/{{dataset_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Quality",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/datasets/{{dataset_id}}/quality"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Analysis — summary",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analysis/summary"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Analysis — distributions",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analysis/distributions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Analysis — correlation",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analysis/correlation"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Analysis — risks",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analysis/risks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Analysis — trends",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analysis/trends"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Records",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/records?per_page=2&source_type=historical"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Options",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/options"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "Object.entries(pm.response.json().categories).forEach(([key, values]) => pm.collectionVariables.set(key,values[0]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Model Metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/models/{{model_id}}/metrics"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Prediction",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/predict",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_reference\": \"POSTMAN-{{$timestamp}}\",\n  \"order_datetime\": \"2018-01-01T12:35\",\n  \"quantity\": 2,\n  \"product_price\": 99,\n  \"discount_rate\": 0.15,\n  \"scheduled_days\": 2,\n  \"conditional_loss\": 120,\n  \"currency\": \"USD\",\n  \"shipping_mode\": \"{{shipping_mode}}\",\n  \"category_name\": \"{{category_name}}\",\n  \"department_name\": \"{{department_name}}\",\n  \"market\": \"{{market}}\",\n  \"order_country\": \"{{order_country}}\",\n  \"order_region\": \"{{order_region}}\",\n  \"customer_segment\": \"{{customer_segment}}\",\n  \"payment_type\": \"{{payment_type}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Record",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/records",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_reference\": \"POSTMAN-{{$timestamp}}\",\n  \"order_datetime\": \"2018-01-01T12:35\",\n  \"quantity\": 2,\n  \"product_price\": 99,\n  \"discount_rate\": 0.15,\n  \"scheduled_days\": 2,\n  \"conditional_loss\": 120,\n  \"currency\": \"USD\",\n  \"shipping_mode\": \"{{shipping_mode}}\",\n  \"category_name\": \"{{category_name}}\",\n  \"department_name\": \"{{department_name}}\",\n  \"market\": \"{{market}}\",\n  \"order_country\": \"{{order_country}}\",\n  \"order_region\": \"{{order_region}}\",\n  \"customer_segment\": \"{{customer_segment}}\",\n  \"payment_type\": \"{{payment_type}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const r=pm.response.json(); pm.collectionVariables.set('record_id',r.id);",
+              "pm.test('A prediction was saved', () => pm.expect(r.latest_prediction.probability).to.be.within(0,1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Record",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/records/{{record_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Record",
+      "request": {
+        "method": "PUT",
+        "url": "{{base_url}}/api/records/{{record_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_reference\": \"POSTMAN-{{$timestamp}}\",\n  \"order_datetime\": \"2018-01-01T12:35\",\n  \"quantity\": 4,\n  \"product_price\": 99,\n  \"discount_rate\": 0.15,\n  \"scheduled_days\": 2,\n  \"conditional_loss\": 120,\n  \"currency\": \"USD\",\n  \"shipping_mode\": \"{{shipping_mode}}\",\n  \"category_name\": \"{{category_name}}\",\n  \"department_name\": \"{{department_name}}\",\n  \"market\": \"{{market}}\",\n  \"order_country\": \"{{order_country}}\",\n  \"order_region\": \"{{order_region}}\",\n  \"customer_segment\": \"{{customer_segment}}\",\n  \"payment_type\": \"{{payment_type}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Actual Outcome",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/records/{{record_id}}/outcome",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"actual_result\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Prediction History",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/records/{{record_id}}/predictions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Two predictions retained', () => pm.expect(pm.response.json().total).to.equal(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Record",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/records/{{record_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Deleted Record",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/records/{{record_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
