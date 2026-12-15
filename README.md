@@ -2,6 +2,8 @@
 
 MAR, tarihsel sipariş kalemlerini analiz eder ve yeni siparişler için gecikme olasılığını hesaplar. Kullanıcı, tahmin geçmişini inceleyebilir ve gerçekleşen teslimat sonucunu kaydedebilir.
 
+[Medium makalesi — MAR ile tedarik zincirinde gecikme riski tahmini](https://medium.com/@s.kanjjo/mar-makine-%C3%B6%C4%9Frenmesi-ile-tedarik-zincirinde-gecikme-riski-tahmini-76b9096de369)
+
 ## Docker ile çalıştırma
 
 Docker Compose ve Linux konteynerlerini destekleyen bir Docker ortamı gerekir. Komutlar `compose.yaml` dosyasının bulunduğu dizinde çalıştırılır.
